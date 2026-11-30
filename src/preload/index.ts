@@ -212,6 +212,12 @@ const api = {
       const listener = (_e: IpcRendererEvent, s: SignInState) => callback(s)
       ipcRenderer.on('glassbox:signin', listener)
       return () => void ipcRenderer.off('glassbox:signin', listener)
+    },
+    /** A session's reply refused Claude's sign-in (`works` false), or went through again after that. */
+    onClaudeLogin(callback: (e: { works: boolean }) => void) {
+      const listener = (_e: IpcRendererEvent, e: { works: boolean }) => callback(e)
+      ipcRenderer.on('glassbox:claude-login', listener)
+      return () => void ipcRenderer.off('glassbox:claude-login', listener)
     }
   },
   standup: (force?: boolean): Promise<Standup> => invoke('standup:get', force),

@@ -1220,7 +1220,8 @@
     "signInGitHub": "Sign in to GitHub",
     "cliMissing": "{name} isn’t installed, so Glassbox can’t sign you in to it.",
     "signInFailed": "Sign-in didn’t finish.",
-    "signInTimedOut": "Sign-in timed out. Start it again when you’re ready."
+    "signInTimedOut": "Sign-in timed out. Start it again when you’re ready.",
+    "loginExpired": "Sign-in expired"
   },
   "mainAdmin": {
     "notSupported": "Running as administrator is only available in the installed app on Windows.",
@@ -3615,5 +3616,14 @@
   "confirmDialog": {
     "ok": "OK",
     "cancel": "Cancel"
+  },
+  "claudeSignIn": {
+    "expiredTitle": "Your Claude sign-in has expired",
+    "expiredBody": "Claude turned down your last message because its sign-in no longer works. Sign in again, then send your message again.",
+    "requestedTitle": "Sign in to Claude",
+    "requestedBody": "Sign in to Claude here. Your sessions use the new sign-in from your next message.",
+    "sendAgain": "Send your message again to carry on.",
+    "signIn": "Sign in to Claude",
+    "notNow": "Not now"
   }
 }

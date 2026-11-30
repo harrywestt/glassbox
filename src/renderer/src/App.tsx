@@ -10,6 +10,7 @@ import { newId } from './lib'
 import { NewSessionDialog, type LaunchRequest } from './components/NewSessionDialog'
 import { Tooltips } from './components/Tooltips'
 import { AdminPrompt } from './views/AdminCard'
+import { ClaudeSignInPrompt, openClaudeSignIn } from './views/ClaudeSignInPrompt'
 import type { PendingStart, SessionKind } from './launch'
 import { emptyRequirements } from '../../shared/events'
 import { loadAccess } from './session-ui/AccessToggle'
@@ -149,6 +150,8 @@ export function App() {
       activate: (id) => dispatch({ type: 'activate', id }),
       showLauncher: (cwd) => setLauncher({ cwd }),
       async send(tabId, text, display, opts) {
+        // /login can't run inside an SDK session ("isn't available in this environment"): sign in here instead.
+        if (/^\s*\/login\s*$/i.test(text)) return openClaudeSignIn('requested')
         const uuid = newId()
         dispatch({ type: 'session', tabId, action: { type: 'user-prompt', text: display ?? text, uuid } })
         // Commands you ran yourself since your last message go along with it (finished ones only).
@@ -252,6 +255,7 @@ export function App() {
           <Tooltips />
           <ConfirmHost />
           <AdminPrompt />
+          <ClaudeSignInPrompt />
           <ZoomOverlay />
           {launcher && (
             <NewSessionDialog

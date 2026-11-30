@@ -29,7 +29,30 @@ const run = (file: string, args: string[], timeout = 15_000) =>
     )
   )
 
+/**
+ * `claude auth status` only checks that a sign-in is saved, not that it still works: an expired or
+ * revoked one still says "logged in". So a session's reply refusing it ("Login expired · Run /login")
+ * marks Claude signed out here, until you sign in again or a session's reply goes through.
+ */
+let claudeRefused = false
+const LOGIN_REFUSED = /login expired|run \/login|not logged in|failed to authenticate|invalid api key|oauth (?:access )?token (?:is invalid|has expired|expired|has been revoked)|authentication_(?:error|failed)/i
+
+/**
+ * True if a failed reply's text says Claude's sign-in was refused. Not for an API key set outside
+ * Glassbox ("Fix external API key"): it overrides the sign-in, so signing in again wouldn't help.
+ */
+export const isLoginRefused = (text: string) => LOGIN_REFUSED.test(text) && !/external api key/i.test(text)
+
+/** Records whether Claude's sign-in works (from a session's reply). True if that changed what Accounts shows. */
+export function noteClaudeLogin(works: boolean): boolean {
+  if (claudeRefused === !works) return false
+  claudeRefused = !works
+  cached = null
+  return true
+}
+
 async function claudeStatus(): Promise<AccountItem> {
+  if (claudeRefused) return { id: 'claude', name: 'Claude', kind: 'claude', status: 'signin', detail: tr('mainAccounts.loginExpired') }
   const r = await run(claudeExe(), ['auth', 'status', '--json'])
   try {
     const j = JSON.parse(r.out) as { loggedIn?: boolean; email?: string; orgName?: string; subscriptionType?: string }
@@ -135,6 +158,7 @@ export function signIn(id: string, send: (s: SignInState) => void): void {
   child.on('exit', (code) => {
     signIns.delete(id)
     cached = null
+    if (id === 'claude' && code === 0) claudeRefused = false
     if (state.status === 'running') update({ status: code === 0 ? 'done' : 'failed', error: code === 0 ? undefined : state.lines.slice(-2).join(' ') || tr('mainAccounts.signInFailed') })
   })
   // A sign-in left waiting gives up after a while, rather than running for ever.
