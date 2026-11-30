@@ -25,7 +25,7 @@ import { getGitHubSummary } from './github'
 import { createPrWorktree, getBranchPr, getPr, listOpenPrs } from './launcher'
 import { findDependents } from './deps'
 import { getArchitecture, nameArchitecture, onArchitectureChanged, refreshArchitecture } from './architecture'
-import { getAccounts, signIn, signInInput, signInCancel } from './accounts'
+import { getAccounts, isLoginRefused, noteClaudeLogin, signIn, signInInput, signInCancel } from './accounts'
 import { getStandup } from './standup'
 import { architectureDiff } from './archDiff'
 import { focusErd, getErd } from './erd'
@@ -470,6 +470,16 @@ ipcMain.handle('session:open', (_e, tabId: string, cwd: string, resume?: string,
       notifyFor(tabId, cwd, event)
       watch.publish(tabId, event)
       trackTray(tabId, cwd, event)
+      // A reply refusing Claude's sign-in ("Login expired"): Accounts shows Claude signed out and
+      // the sign-in dialog opens. A reply that goes through shows it works again. No model calls.
+      if (event.kind === 'sdk' && event.msg.type === 'result') {
+        const r = event.msg as { is_error?: boolean; result?: string; errors?: string[] }
+        const refused = !!r.is_error && isLoginRefused([r.result ?? '', ...(r.errors ?? [])].join(' '))
+        if (refused || !r.is_error) {
+          const changed = noteClaudeLogin(!refused)
+          if (refused || changed) toRenderer('glassbox:claude-login', { works: !refused })
+        }
+      }
       // Keep pinned sessions' backups current as they're used.
       if (event.kind === 'sdk' && event.msg.type === 'result') setTimeout(() => {
         try {

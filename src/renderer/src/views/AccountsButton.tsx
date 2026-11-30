@@ -43,6 +43,8 @@ export function AccountsButton() {
     void window.glassbox.accounts.signInCancel(id)
     setSigning(({ [id]: _, ...rest }) => rest)
   }
+  // A session found Claude's sign-in refused (or working again): show it here too.
+  useEffect(() => window.glassbox.accounts.onClaudeLogin(() => load(false)), [load])
   // Coming back from a sign-in (a terminal or claude.ai), look again.
   useEffect(() => {
     const onFocus = () => load(true)
@@ -124,7 +126,7 @@ function Row({ a, quiet, signing, onClose }: { a: AccountItem; quiet?: boolean; 
 }
 
 /** A sign-in happening here: the page to open, the code to give it, and a box for a code it hands back. */
-function SignIn({ s, onClose }: { s: SignInState; onClose: () => void }) {
+export function SignIn({ s, onClose }: { s: SignInState; onClose: () => void }) {
   const [copied, setCopied] = useState(false)
   const [reply, setReply] = useState('')
   const [sent, setSent] = useState(false)
